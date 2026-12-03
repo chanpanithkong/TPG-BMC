@@ -2,12 +2,16 @@ import { words } from './words.ts'
 import { skillNames, type Skill } from './skills.ts'
 
 const settings = {
+  'very-easy': { speed: 0.065, interval: 2.65 },
   easy: { speed: 0.085, interval: 2.1 },
   medium: { speed: 0.103, interval: 1.78 },
   hard: { speed: 0.137, interval: 1.42 },
+  expert: { speed: 0.172, interval: 1.14 },
 }
 
 export type Difficulty = keyof typeof settings
+
+const wordsPerLevel = 10
 
 export interface Drop {
   word: string
@@ -21,6 +25,9 @@ export class Round {
   lives = 5
   score = 0
   cleared = 0
+  secondsPlayed = 0
+  charactersSubmitted = 0
+  errors = 0
   freeze = 0
   slow = 0
   charges: Record<Skill, number> = { freeze: 0, fire: 0, slow: 0, heal: 0 }
@@ -34,16 +41,25 @@ export class Round {
   }
 
   get level() {
-    return 1 + Math.floor(this.cleared / 10)
+    return 1 + Math.floor(this.cleared / wordsPerLevel)
   }
 
   clear(word: string) {
+    if (!word || this.lives === 0) return false
+    this.charactersSubmitted += Array.from(word).length
     const index = this.drops.findIndex(drop => drop.word === word)
-    if (index < 0 || this.lives === 0) return false
+    if (index < 0) {
+      this.errors++
+      return false
+    }
     const [drop] = this.drops.splice(index, 1)
     this.score += 10 * drop.word.length
     this.cleared++
     if (drop.skill) this.charges[drop.skill]++
+    if (this.cleared % wordsPerLevel === 0) {
+      this.drops = []
+      this.nextSpawn = 0
+    }
     return drop
   }
 
@@ -71,6 +87,7 @@ export class Round {
 
   tick(seconds: number, height: number, laneCount: number, wordHeight: number) {
     if (this.lives === 0 || height <= wordHeight) return
+    this.secondsPlayed += seconds
     const frozen = Math.min(this.freeze, seconds)
     this.freeze -= frozen
     this.slow = Math.max(0, this.slow - frozen)

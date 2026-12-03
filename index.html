@@ -3,57 +3,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0c101d">
+  <meta name="theme-color" content="#f4edff">
   <meta name="description" content="A rainy-city arcade typing game. Clear falling words before they reach the skyline.">
   <title>Rainy Day Typist</title>
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-  <main class="shell">
+  <main class="shell" id="game" data-loading>
     <header class="top">
       <div class="brand"><span class="brand-icon" aria-hidden="true">&#9730;</span> Rainy Day Typist</div>
-      <div class="best"><span>BEST SCORE</span> <b id="best">0</b></div>
+      <div class="best"><span class="best-star" aria-hidden="true">&#9733;</span><span>BEST SCORE</span> <b id="best">0</b></div>
     </header>
     <section class="cabinet" aria-label="Rainy Day Typist game">
       <div class="hud">
         <div class="stat"><span>SCORE</span><b id="score">0</b></div>
-        <div class="stat"><span>LEVEL</span><b id="level">01</b></div>
+        <div class="stat"><span>LEVEL</span><b id="level">01</b><progress id="level-progress" max="10" value="0" aria-label="Words cleared this level"></progress></div>
         <div class="stat"><span>LIVES</span><b id="lives" aria-label="5 lives"></b></div>
-        <button id="pause" class="pause" type="button" aria-keyshortcuts="Escape" disabled>Pause <kbd aria-hidden="true">ESC</kbd></button>
+        <div class="hud-controls">
+          <button id="pause" class="pause" type="button" aria-keyshortcuts="Escape" disabled>Pause <kbd aria-hidden="true">ESC</kbd></button>
+          <button id="reset" class="reset" type="button" aria-keyshortcuts="F8" title="Reset to home (F8)" disabled>Reset <kbd aria-hidden="true">F8</kbd></button>
+          <button id="fullscreen" class="fullscreen" type="button" aria-label="Fullscreen" aria-keyshortcuts="F2" aria-pressed="false" title="Fullscreen (F2)">
+            <span class="fullscreen-icon" aria-hidden="true"></span><span id="fullscreen-label">Fullscreen</span><kbd aria-hidden="true">F2</kbd>
+          </button>
+        </div>
       </div>
       <div id="skills" class="skills" role="group" aria-label="Saved skills"></div>
-      <div class="stage" id="stage">
-        <div class="moon" aria-hidden="true"></div>
+      <div class="stage" id="stage" data-theme="sunshower">
+        <div class="sun" aria-hidden="true"></div>
+        <div class="cloud cloud-left" aria-hidden="true"></div>
+        <div class="cloud cloud-right" aria-hidden="true"></div>
+        <div class="rainbow" aria-hidden="true"></div>
         <div class="rain" aria-hidden="true"></div>
         <canvas id="city" aria-hidden="true"></canvas>
         <div class="field" id="field" aria-label="Falling words"></div>
         <div class="danger" aria-hidden="true"><span>DANGER LINE</span></div>
+        <div class="avatar-hud" id="avatar-hud" hidden>
+          <div class="avatar-thumbnail" id="avatar-thumbnail"></div>
+          <span id="avatar-name" class="avatar-hud-name"></span>
+        </div>
         <div id="bonus" class="bonus" hidden></div>
-        <div id="overlay" class="overlay">
+        <div id="theme-name" class="theme-name" hidden></div>
+        <div id="loading" class="overlay" role="status">
+          <div class="panel skeleton">
+            <span class="skeleton-emblem" aria-hidden="true"></span>
+            <span class="skeleton-title" aria-hidden="true"></span>
+            <span class="skeleton-line" aria-hidden="true"></span>
+            <span class="skeleton-button" aria-hidden="true"></span>
+            <span class="sr-only">Loading Rainy Day Typist</span>
+            <noscript>Enable JavaScript to play Rainy Day Typist.</noscript>
+          </div>
+        </div>
+        <div id="overlay" class="overlay" hidden>
+          <div class="level-confetti" aria-hidden="true"></div>
           <section class="panel" aria-labelledby="heading">
-            <div class="emblem" aria-hidden="true">&#9730;</div>
+            <div id="profile-avatar"></div>
+            <p id="avatar-about" class="avatar-about"></p>
             <h1 id="heading">Rainy Day <em>Typist</em></h1>
             <p id="message">Type a falling word and press Enter or Space before it reaches the danger line.</p>
-            <div id="results" class="results" hidden>
-              <div><span>FINAL SCORE</span><b id="final-score">0</b></div>
-              <div><span>PERSONAL BEST</span><b id="final-best">0</b></div>
+            <div id="results" class="results" role="group" aria-label="Typing summary" hidden>
+              <div><span title="Words cleared divided by seconds of active play">WORDS / SEC</span><b id="result-wps">0</b></div>
+              <div><span>WORDS CLEARED</span><b id="result-words">0</b></div>
+              <div><span>CHARS SUBMITTED</span><b id="result-chars">0</b></div>
+              <div><span>ERRORS</span><b id="result-errors">0</b></div>
+              <div><span id="result-score-label">FINAL SCORE</span><b id="result-score">0</b></div>
+              <div id="result-best-row"><span>PERSONAL BEST</span><b id="result-best">0</b></div>
             </div>
             <label id="difficulty-setting" class="difficulty" for="difficulty">
               Difficulty
-              <select id="difficulty">
+              <select id="difficulty" aria-describedby="difficulty-tip">
+                <option value="very-easy">Very Easy</option>
                 <option value="easy">Easy</option>
                 <option value="medium" selected>Medium</option>
                 <option value="hard">Hard</option>
+                <option value="expert">Expert</option>
               </select>
             </label>
+            <p id="difficulty-tip" class="difficulty-tip">New to typing? Try Very Easy.</p>
             <button id="action" class="primary" type="button" aria-keyshortcuts="Enter"><span id="action-label">Play</span> <kbd id="action-key" aria-hidden="true">ENTER</kbd></button>
             <details id="instructions" class="instructions">
               <summary>How to play</summary>
               <ul>
-                <li>Easy gives you more time. Medium is the standard pace. Hard starts faster and sends words more often.</li>
-                <li>Type a falling word and press Enter or Space. You earn 10 points per letter. Every 10 clears raises the level and speeds up the rain.</li>
+                <li>Choose Very Easy, Easy, Medium, Hard, or Expert. Higher difficulties start with faster words and more frequent spawns.</li>
+                <li>Type a falling word and press Enter or Space. You earn 10 points per letter. After 10 clears, review your stats before continuing to the faster level.</li>
                 <li>Each word that reaches the danger line costs one of your five lives.</li>
+                <li>Each level has a different rainy backdrop. Beat your best score to unlock new frog outfits.</li>
                 <li>Clear a marked word to save its skill. Use a skill button or its number key when you need it. You can keep typing during timed effects.</li>
                 <li>Press Enter to start or play again. Press Escape to pause or resume.</li>
+                <li>Press F2 to toggle fullscreen. Press F8 or select Reset to return home and choose a difficulty.</li>
               </ul>
               <ul id="skill-instructions"></ul>
             </details>
@@ -69,6 +105,12 @@
     <footer><span><kbd>ENTER</kbd> / <kbd>SPACE</kbd> to clear <i></i> <kbd>ESC</kbd> to pause or resume</span><span><kbd>1</kbd>–<kbd>4</kbd> to use a saved skill</span></footer>
     <div id="announcement" class="sr-only" role="status"></div>
   </main>
+  <template id="avatar-template">
+    <div class="mascot" aria-hidden="true">
+      <span class="mascot-umbrella"></span>
+      <span class="mascot-frog"><span class="mascot-smile"></span><span class="mascot-accessory"></span></span>
+    </div>
+  </template>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

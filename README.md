@@ -23,6 +23,14 @@ Open the local URL printed by Vite. The production build goes to `dist/`. Run `n
    - **3 · Slow** halves falling speed for 5 seconds. Words keep spawning at the same rate.
    - **4 · Heal** restores 1 life, up to 5.
 5. Press **Enter** to start or play again. Press **Escape** to pause or resume, or use the on-screen buttons.
+6. Press **F2** or select **Fullscreen** to toggle the expanded view.
+7. Press **F8** or select **Reset** to return to the home screen. Pick a difficulty and press **Play** to start a fresh round. Your personal best is retained.
+
+Choose from **Very Easy**, **Easy**, **Medium**, **Hard**, and **Expert** before a round. Difficulty sets the starting fall speed and spawn rate. The level still increases every 10 words cleared.
+
+After every 10 clears, any words still falling are removed without costing lives. Review the completed level's stats and press **Continue** or **Enter** to start the next level with fresh words. When you lose your last life, the results show totals for the entire round. Words per second is words cleared divided by seconds of active play. Characters submitted includes correct and incorrect entries, and each incorrect nonempty submission counts as one error.
+
+Each level picks a rainy backdrop at random without repeating the previous level's theme. Your frog starts as **Puddle Pal** and upgrades automatically when your personal best reaches **300** (Rain Scout), **800** (Rainbow Ranger), and **1,500** (Storm Captain). Outfits are cosmetic and are restored from your saved personal best.
 
 Edit the lowercase English words in `src/words.ts`. Short words fit best across the three lanes on phones.
 
