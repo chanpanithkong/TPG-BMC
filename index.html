@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0c101d">
+  <meta name="description" content="A rainy-city arcade typing game. Clear falling words before they reach the skyline.">
+  <title>Rainy Day Typist</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">&#9730;</span> Rainy Day Typist</div>
+      <div class="best"><span>BEST SCORE</span> <b id="best">0</b></div>
+    </header>
+    <section class="cabinet" aria-label="Rainy Day Typist game">
+      <div class="hud">
+        <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+        <div class="stat"><span>LEVEL</span><b id="level">01</b></div>
+        <div class="stat"><span>LIVES</span><b id="lives" aria-label="5 lives"></b></div>
+        <button id="pause" class="pause" type="button" aria-keyshortcuts="Escape" disabled>Pause <kbd aria-hidden="true">ESC</kbd></button>
+      </div>
+      <div id="skills" class="skills" role="group" aria-label="Saved skills"></div>
+      <div class="stage" id="stage">
+        <div class="moon" aria-hidden="true"></div>
+        <div class="rain" aria-hidden="true"></div>
+        <canvas id="city" aria-hidden="true"></canvas>
+        <div class="field" id="field" aria-label="Falling words"></div>
+        <div class="danger" aria-hidden="true"><span>DANGER LINE</span></div>
+        <div id="bonus" class="bonus" hidden></div>
+        <div id="overlay" class="overlay">
+          <section class="panel" aria-labelledby="heading">
+            <div class="emblem" aria-hidden="true">&#9730;</div>
+            <h1 id="heading">Rainy Day <em>Typist</em></h1>
+            <p id="message">Type a falling word and press Enter or Space before it reaches the danger line.</p>
+            <div id="results" class="results" hidden>
+              <div><span>FINAL SCORE</span><b id="final-score">0</b></div>
+              <div><span>PERSONAL BEST</span><b id="final-best">0</b></div>
+            </div>
+            <label id="difficulty-setting" class="difficulty" for="difficulty">
+              Difficulty
+              <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+            <button id="action" class="primary" type="button" aria-keyshortcuts="Enter"><span id="action-label">Play</span> <kbd id="action-key" aria-hidden="true">ENTER</kbd></button>
+            <details id="instructions" class="instructions">
+              <summary>How to play</summary>
+              <ul>
+                <li>Easy gives you more time. Medium is the standard pace. Hard starts faster and sends words more often.</li>
+                <li>Type a falling word and press Enter or Space. You earn 10 points per letter. Every 10 clears raises the level and speeds up the rain.</li>
+                <li>Each word that reaches the danger line costs one of your five lives.</li>
+                <li>Clear a marked word to save its skill. Use a skill button or its number key when you need it. You can keep typing during timed effects.</li>
+                <li>Press Enter to start or play again. Press Escape to pause or resume.</li>
+              </ul>
+              <ul id="skill-instructions"></ul>
+            </details>
+          </section>
+        </div>
+      </div>
+      <form id="typing" class="typing">
+        <span class="prompt" aria-hidden="true">&gt;_</span>
+        <input id="entry" type="text" aria-label="Type a falling word" placeholder="Type a falling word..." autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" disabled>
+        <button class="submit" id="submit" type="submit" disabled>Enter</button>
+      </form>
+    </section>
+    <footer><span><kbd>ENTER</kbd> / <kbd>SPACE</kbd> to clear <i></i> <kbd>ESC</kbd> to pause or resume</span><span><kbd>1</kbd>–<kbd>4</kbd> to use a saved skill</span></footer>
+    <div id="announcement" class="sr-only" role="status"></div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
