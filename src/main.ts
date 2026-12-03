@@ -1,6 +1,7 @@
 import { Round, type Difficulty, type Drop } from './round.ts'
 import { skills, skillNames, type Skill } from './skills.ts'
-import { drawCity } from './skyline.ts'
+import { drawScenery, sceneryOptions } from './skyline.ts'
+import { GameAudio } from './audio.ts'
 
 function element<T extends HTMLElement>(id: string) {
   return document.getElementById(id) as T
@@ -18,6 +19,7 @@ const field = element('field')
 const input = element<HTMLInputElement>('entry')
 const form = element<HTMLFormElement>('typing')
 const submit = element<HTMLButtonElement>('submit')
+const soundButton = element<HTMLButtonElement>('sound')
 const pauseButton = element<HTMLButtonElement>('pause')
 const resetButton = element<HTMLButtonElement>('reset')
 const action = element<HTMLButtonElement>('action')
@@ -34,6 +36,12 @@ const difficulty = element<HTMLSelectElement>('difficulty')
 const difficultySetting = element('difficulty-setting')
 const difficultyTip = element('difficulty-tip')
 const instructions = element('instructions')
+const homeOptions = element('home-options')
+const appearance = element<HTMLDetailsElement>('appearance')
+const paletteSelect = element<HTMLSelectElement>('palette')
+const scenerySelect = element<HTMLSelectElement>('scenery')
+const landscape = element<HTMLCanvasElement>('landscape')
+const renderScenery = drawScenery(landscape)
 const lives = element('lives')
 const announcement = element('announcement')
 const levelProgress = element<HTMLProgressElement>('level-progress')
@@ -41,6 +49,7 @@ const laneCount = 3
 const wordHeight = 38
 field.style.setProperty('--word-height', `${wordHeight}px`)
 const storageKey = 'rainy-day-typist.best'
+const audio = new GameAudio()
 const themes = [
   { id: 'sunshower', name: 'Sunshower' },
   { id: 'berry', name: 'Berry Drizzle' },
@@ -107,12 +116,49 @@ function updateAvatar() {
   avatarHud.title = avatarAbout.textContent
 }
 
+function applyPalette(id: string) {
+  const theme = themes.find(candidate => candidate.id === id) ?? themes[0]
+  game.dataset.theme = theme.id
+  themeName.textContent = theme.name
+  return theme.name
+}
+
 function chooseTheme(previous?: string) {
   const choices = themes.filter(theme => theme.id !== previous)
-  const theme = choices[Math.floor(Math.random() * choices.length)]
-  stage.dataset.theme = theme.id
-  themeName.textContent = theme.name
-  announcement.textContent = `Level ${round.level}. ${theme.name}.`
+  const id = paletteSelect.value === 'random'
+    ? choices[Math.floor(Math.random() * choices.length)].id
+    : paletteSelect.value
+  announcement.textContent = `Level ${round.level}. ${applyPalette(id)}.`
+}
+
+function applyScenery() {
+  const view = sceneryOptions.find(option => option === scenerySelect.value) ?? 'city'
+  landscape.dataset.view = view
+  renderScenery(view)
+}
+
+function restoreAppearance() {
+  try {
+    const palette = localStorage.getItem('rainy-day-typist.palette')
+    const scenery = localStorage.getItem('rainy-day-typist.scenery')
+    if (themes.some(theme => theme.id === palette) && palette) paletteSelect.value = palette
+    if (sceneryOptions.some(view => view === scenery) && scenery) scenerySelect.value = scenery
+  } catch {
+    // Use the default appearance when storage is unavailable.
+  }
+  applyPalette(paletteSelect.value)
+  applyScenery()
+}
+
+function saveAppearance() {
+  applyPalette(paletteSelect.value)
+  applyScenery()
+  try {
+    localStorage.setItem('rainy-day-typist.palette', paletteSelect.value)
+    localStorage.setItem('rainy-day-typist.scenery', scenerySelect.value)
+  } catch {
+    // Keep the appearance for the current page.
+  }
 }
 
 function updateStats() {
@@ -213,6 +259,7 @@ function renderDrops() {
 }
 
 function renderBonus() {
+  audio.setRain(mode === 'playing' && round.freeze === 0)
   for (const { name, button, count } of skillButtons) {
     const inventory = String(round.charges[name])
     if (count.textContent !== inventory) {
@@ -231,6 +278,8 @@ function renderBonus() {
 }
 
 function play() {
+  audio.unlock()
+  audio.play(mode === 'paused' ? 'resume' : 'start')
   mode = 'playing'
   avatarHud.hidden = themeName.hidden = false
   stage.classList.add('in-play')
@@ -248,6 +297,10 @@ function play() {
 
 function stop(next: 'ready' | 'paused' | 'intermission' | 'ended') {
   mode = next
+  if (!document.hidden) {
+    const cue = next === 'intermission' ? 'level' : next === 'ended' ? 'end' : next === 'ready' ? 'home' : 'pause'
+    audio.play(cue)
+  }
   avatarHud.hidden = themeName.hidden = true
   stage.classList.remove('in-play')
   overlay.classList.toggle('celebrate', next === 'intermission')
@@ -262,16 +315,17 @@ function stop(next: 'ready' | 'paused' | 'intermission' | 'ended') {
   results.hidden = next !== 'ended' && next !== 'intermission'
   difficultySetting.hidden = next === 'paused' || next === 'intermission'
   difficultyTip.hidden = next !== 'ready'
-  instructions.hidden = next !== 'ready'
+  homeOptions.hidden = next !== 'ready'
   renderBonus()
   actionKey.textContent = next === 'paused' ? 'ESC' : 'ENTER'
   action.setAttribute('aria-keyshortcuts', next === 'paused' ? 'Escape Enter' : 'Enter')
   if (next === 'ready') {
-    stage.dataset.theme = 'sunshower'
+    applyPalette(paletteSelect.value)
     heading.innerHTML = homeHeading
     message.textContent = homeMessage
     actionLabel.textContent = 'Play'
     instructions.removeAttribute('open')
+    appearance.open = false
   } else if (next === 'paused') {
     heading.textContent = 'Paused'
     message.textContent = ''
@@ -300,6 +354,7 @@ function frame(now: number) {
   renderBonus()
   if (previousLives !== round.lives) {
     streak = 0
+    if (round.lives > 0) audio.play('miss')
     updateStats()
     announcement.textContent = `${round.lives} lives remaining`
   }
@@ -317,6 +372,7 @@ function submitWord() {
   const cleared = round.clear(word)
   if (!cleared) {
     streak = 0
+    audio.play('error')
     input.animate(
       [{ boxShadow: 'inset 0 0 0 2px #ff899a' }, { boxShadow: 'inset 0 0 0 2px transparent' }],
       { duration: 240 },
@@ -340,6 +396,9 @@ function submitWord() {
   if (milestone) feedback.push(`${streak} words in a row!`)
   if (cleared.skill) feedback.push(`${skills[cleared.skill].label} saved. Press ${skills[cleared.skill].key} to use it.`)
   const outfit = currentOutfit()
+  if (round.level === previousLevel) {
+    audio.play(outfit !== previousOutfit ? 'outfit' : milestone ? 'streak' : 'clear')
+  }
   if (outfit !== previousOutfit) {
     updateAvatar()
     feedback.push(`New outfit unlocked. ${outfit.name}!`)
@@ -401,7 +460,7 @@ action.addEventListener('click', () => {
   if (mode === 'paused') play()
   else if (mode === 'intermission') {
     levelStart = typingTotals()
-    chooseTheme(stage.dataset.theme)
+    chooseTheme(game.dataset.theme)
     play()
   } else startRound()
 })
@@ -410,6 +469,23 @@ action.addEventListener('keydown', event => {
 })
 pauseButton.addEventListener('click', () => stop('paused'))
 resetButton.addEventListener('click', returnHome)
+paletteSelect.addEventListener('change', saveAppearance)
+scenerySelect.addEventListener('change', saveAppearance)
+appearance.addEventListener('toggle', () => {
+  if (appearance.open) appearance.scrollIntoView({ block: 'nearest' })
+})
+
+function updateSoundButton() {
+  soundButton.setAttribute('aria-pressed', String(audio.enabled))
+  soundButton.title = audio.enabled ? 'Mute game sound' : 'Turn on game sound'
+}
+
+soundButton.addEventListener('click', () => {
+  audio.setEnabled(!audio.enabled)
+  updateSoundButton()
+  if (audio.enabled) audio.play('resume')
+  if (mode === 'playing') input.focus({ preventScroll: true })
+})
 
 function updateFullscreen() {
   const expanded = document.fullscreenElement === game || game.classList.contains('expanded')
@@ -442,6 +518,7 @@ document.addEventListener('fullscreenchange', updateFullscreen)
 
 function useSkill(name: Skill) {
   if (mode !== 'playing' || !round.useSkill(name)) return
+  audio.play(name)
   const effect = document.createElement('div')
   effect.className = `skill-effect effect-${name} skill-${name}`
   effect.setAttribute('aria-hidden', 'true')
@@ -552,9 +629,10 @@ function resizeViewport() {
 }
 window.visualViewport?.addEventListener('resize', resizeViewport)
 resizeViewport()
-drawCity(element<HTMLCanvasElement>('city'))
+restoreAppearance()
 updateStats()
 updateAvatar()
+updateSoundButton()
 renderBonus()
 field.inert = true
 element('loading').remove()

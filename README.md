@@ -30,7 +30,11 @@ Choose from **Very Easy**, **Easy**, **Medium**, **Hard**, and **Expert** before
 
 After every 10 clears, any words still falling are removed without costing lives. Review the completed level's stats and press **Continue** or **Enter** to start the next level with fresh words. When you lose your last life, the results show totals for the entire round. Words per second is words cleared divided by seconds of active play. Characters submitted includes correct and incorrect entries, and each incorrect nonempty submission counts as one error.
 
-Each level picks a rainy backdrop at random without repeating the previous level's theme. Your frog starts as **Puddle Pal** and upgrades automatically when your personal best reaches **300** (Rain Scout), **800** (Rainbow Ranger), and **1,500** (Storm Captain). Outfits are cosmetic and are restored from your saved personal best.
+Open **Colors & scenery** on the home screen to preview and select a palette and a landscape. **Random each level** rotates the palette without repeating the previous level. A fixed palette and your choice of **City**, **Rice Fields**, **Mountains**, or **Forest** carry through the whole round, and your preferences are saved in the browser.
+
+Your frog starts as **Puddle Pal** and upgrades automatically when your personal best reaches **300** (Rain Scout), **800** (Rainbow Ranger), and **1,500** (Storm Captain). Outfits are cosmetic and are restored from your saved personal best.
+
+Game sounds start after you press **Play**. Use the music-note button beside the typing field to mute the rain and sound effects. The browser remembers your sound preference.
 
 Edit the lowercase English words in `src/words.ts`. Short words fit best across the three lanes on phones.
 

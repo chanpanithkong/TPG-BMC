@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-  <main class="shell" id="game" data-loading>
+  <main class="shell" id="game" data-theme="sunshower" data-loading>
     <header class="top">
       <div class="brand"><span class="brand-icon" aria-hidden="true">&#9730;</span> Rainy Day Typist</div>
       <div class="best"><span class="best-star" aria-hidden="true">&#9733;</span><span>BEST SCORE</span> <b id="best">0</b></div>
@@ -28,13 +28,13 @@
         </div>
       </div>
       <div id="skills" class="skills" role="group" aria-label="Saved skills"></div>
-      <div class="stage" id="stage" data-theme="sunshower">
+      <div class="stage" id="stage">
         <div class="sun" aria-hidden="true"></div>
         <div class="cloud cloud-left" aria-hidden="true"></div>
         <div class="cloud cloud-right" aria-hidden="true"></div>
         <div class="rainbow" aria-hidden="true"></div>
         <div class="rain" aria-hidden="true"></div>
-        <canvas id="city" aria-hidden="true"></canvas>
+        <canvas id="landscape" aria-hidden="true"></canvas>
         <div class="field" id="field" aria-label="Falling words"></div>
         <div class="danger" aria-hidden="true"><span>DANGER LINE</span></div>
         <div class="avatar-hud" id="avatar-hud" hidden>
@@ -56,8 +56,10 @@
         <div id="overlay" class="overlay" hidden>
           <div class="level-confetti" aria-hidden="true"></div>
           <section class="panel" aria-labelledby="heading">
-            <div id="profile-avatar"></div>
-            <p id="avatar-about" class="avatar-about"></p>
+            <div class="avatar-profile">
+              <div id="profile-avatar"></div>
+              <p id="avatar-about" class="avatar-about"></p>
+            </div>
             <h1 id="heading">Rainy Day <em>Typist</em></h1>
             <p id="message">Type a falling word and press Enter or Space before it reaches the danger line.</p>
             <div id="results" class="results" role="group" aria-label="Typing summary" hidden>
@@ -80,19 +82,42 @@
             </label>
             <p id="difficulty-tip" class="difficulty-tip">New to typing? Try Very Easy.</p>
             <button id="action" class="primary" type="button" aria-keyshortcuts="Enter"><span id="action-label">Play</span> <kbd id="action-key" aria-hidden="true">ENTER</kbd></button>
-            <details id="instructions" class="instructions">
-              <summary>How to play</summary>
-              <ul>
-                <li>Choose Very Easy, Easy, Medium, Hard, or Expert. Higher difficulties start with faster words and more frequent spawns.</li>
-                <li>Type a falling word and press Enter or Space. You earn 10 points per letter. After 10 clears, review your stats before continuing to the faster level.</li>
-                <li>Each word that reaches the danger line costs one of your five lives.</li>
-                <li>Each level has a different rainy backdrop. Beat your best score to unlock new frog outfits.</li>
-                <li>Clear a marked word to save its skill. Use a skill button or its number key when you need it. You can keep typing during timed effects.</li>
-                <li>Press Enter to start or play again. Press Escape to pause or resume.</li>
-                <li>Press F2 to toggle fullscreen. Press F8 or select Reset to return home and choose a difficulty.</li>
-              </ul>
-              <ul id="skill-instructions"></ul>
-            </details>
+            <div id="home-options" class="home-options">
+              <details id="appearance" class="appearance">
+                <summary>Colors &amp; scenery</summary>
+                <label for="palette">Color palette</label>
+                <select id="palette">
+                  <option value="random">Random each level</option>
+                  <option value="sunshower">Sunshower</option>
+                  <option value="berry">Berry Drizzle</option>
+                  <option value="mint">Mint Mist</option>
+                  <option value="peach">Peach Sunset</option>
+                  <option value="moon">Moonlight Rain</option>
+                </select>
+                <div class="palette-swatches" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <label for="scenery">Scenery</label>
+                <select id="scenery">
+                  <option value="city">City</option>
+                  <option value="rice">Rice Fields</option>
+                  <option value="mountains">Mountains</option>
+                  <option value="forest">Forest</option>
+                </select>
+              </details>
+              <details id="instructions" class="instructions">
+                <summary>How to play</summary>
+                <ul>
+                  <li>Choose Very Easy, Easy, Medium, Hard, or Expert. Higher difficulties start with faster words and more frequent spawns.</li>
+                  <li>Type a falling word and press Enter or Space. You earn 10 points per letter. After 10 clears, review your stats before continuing to the faster level.</li>
+                  <li>Each word that reaches the danger line costs one of your five lives.</li>
+                  <li>Open Colors &amp; scenery to choose your view. The random palette changes each level. Beat your best score to unlock new frog outfits.</li>
+                  <li>Clear a marked word to save its skill. Use a skill button or its number key when you need it. You can keep typing during timed effects.</li>
+                  <li>Press Enter to start or play again. Press Escape to pause or resume.</li>
+                  <li>Press F2 to toggle fullscreen. Press F8 or select Reset to return home and choose a difficulty.</li>
+                  <li>Use the music-note button beside the typing field to turn sound on or off.</li>
+                </ul>
+                <ul id="skill-instructions"></ul>
+              </details>
+            </div>
           </section>
         </div>
       </div>
@@ -100,6 +125,7 @@
         <span class="prompt" aria-hidden="true">&gt;_</span>
         <input id="entry" type="text" aria-label="Type a falling word" placeholder="Type a falling word..." autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" disabled>
         <button class="submit" id="submit" type="submit" disabled>Enter</button>
+        <button id="sound" class="sound-toggle" type="button" aria-label="Game sound" aria-pressed="true" title="Mute game sound"><span aria-hidden="true">&#9835;</span></button>
       </form>
     </section>
     <footer><span><kbd>ENTER</kbd> / <kbd>SPACE</kbd> to clear <i></i> <kbd>ESC</kbd> to pause or resume</span><span><kbd>1</kbd>–<kbd>4</kbd> to use a saved skill</span></footer>
